@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Jadwal Divisi Live</title>
+<style>
+:root{--ink:#111;--muted:#707070;--line:#d9d9d9;--paper:#fff;--soft:#f5f5f5;--red:#e51b23;--redsoft:#ffe6e7;--green:#e8f2e8}
+*{box-sizing:border-box}body{margin:0;background:#f2f2f2;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:#111;color:#fff;padding:17px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.head{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;margin:0;font-weight:750}.sub{font-size:12px;color:#cfcfcf;margin-top:4px}
+.chrome-btn{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;min-height:36px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 6px #0004}
+.chrome-btn:active{opacity:0.85}
+.chrome-banner{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:14px;padding:12px 14px;margin-bottom:13px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.45}
+.chrome-banner.show{display:flex}
+main{max-width:900px;margin:0 auto;padding:14px 12px 36px}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 10px #00000008}
+h2{font-size:16px;margin:0 0 12px}.row{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:130px}
+label{display:block;font-size:12px;color:#555;margin:0 0 6px}
+input,select,button{font:inherit}input[type=date],input[type=text],select{width:100%;padding:11px 10px;border:1px solid #ccc;border-radius:10px;background:white;color:#111;min-height:42px}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer;min-height:42px;transition:opacity 0.15s}
+button:active{opacity:0.8}
+.primary{background:#111;color:white}.secondary{background:#f0f0f0;color:#111;border:1px solid #ddd}.danger{background:var(--red);color:white}.small{padding:8px 10px;min-height:34px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.notice{font-size:12px;line-height:1.5;color:#666;margin-top:9px}
+.employee-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pill{display:flex;align-items:center;gap:7px;background:#f4f4f4;border:1px solid #e5e5e5;padding:7px 9px;border-radius:999px;font-size:13px}
+.pill button{min-height:0;padding:0;background:none;color:#b00000;font-size:17px}
+.daybox{border:1px solid #e2e2e2;border-radius:12px;padding:11px;margin:9px 0}
+.daytitle{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between}
+.daygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.status{font-size:12px}.status.off{color:#b00000;font-weight:700}
+.table-wrap{overflow-x:auto;border:1px solid #111;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:660px;table-layout:fixed}
+th,td{border:1px solid #222;text-align:center;padding:8px 5px;font-size:13px;white-space:pre-line}
+thead th{background:#eee;font-weight:700}th:first-child{width:112px}
+.rowhead{font-weight:700;background:#f4f4f4}.rowhead.fixed{background:#e9e9e9}
+td.offcell{background:#ff2028;color:#111;font-weight:800}
+td.empty{background:#fafafa;color:#aaa}
+td.editable{cursor:pointer}td.editable:active{background:#fff0c2}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#555;margin-top:9px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff2028;margin-right:5px}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.result-actions button.full-span{grid-column:1/-1}
+.empty-state{padding:22px;text-align:center;color:#777;font-size:13px}
+
+/* Modal Styles */
+.modal-back{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:white;border-radius:15px;padding:18px;width:min(100%,420px);max-height:90vh;overflow-y:auto;box-shadow:0 10px 25px #0004}
+.modal h3{margin:0 0 10px;font-size:17px}.modal .actions{margin-top:14px}
+.modal p{font-size:13px;color:#444;line-height:1.5;margin:0 0 12px}
+
+/* Preview Image & Text Modal */
+.preview-img-box{background:#f5f5f5;border:1px solid #ddd;border-radius:10px;padding:8px;margin:10px 0;text-align:center}
+.preview-img-box img{max-width:100%;height:auto;border-radius:6px;display:block;margin:0 auto;box-shadow:0 2px 8px #0002}
+.preview-text-area{width:100%;height:190px;padding:10px;border:1px solid #ccc;border-radius:10px;font-family:monospace;font-size:12px;resize:none;background:#fafafa;color:#111}
+
+/* Toast Notification */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(100px);background:#18181b;color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 6px 20px #0004;z-index:50;transition:transform 0.25s cubic-bezier(0.2,0.8,0.2,1),opacity 0.25s;opacity:0;max-width:90vw;text-align:center;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.error{background:#d91b24}
+
+footer{text-align:center;color:#888;font-size:11px;padding:8px}
+@media(min-width:650px){main{padding-top:22px}.daygrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){h1{font-size:18px}.card{padding:12px}.daygrid{grid-template-columns:1fr}.result-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>Jadwal Divisi Live</h1><div class="sub">Pengaturan jadwal mingguan • Sesi 1–3 otomatis</div></div><div style="font-size:24px">▦</div></div></header>
+<main>
+<div class="chrome-banner" id="inAppBanner">
+ <div><b>Dibuka di browser dalam aplikasi.</b> Pindahkan ke Google Chrome agar unduh gambar, teks, dan bagikan jadwal berjalan lancar.</div>
+ <button type="button" class="chrome-btn" id="openChromeBannerBtn">Buka Chrome</button>
+</div>
+<section class="card">
+<h2>1. Pilih minggu</h2>
+<div class="row">
+ <div class="field"><label>Tanggal mulai (Senin)</label><input id="startDate" type="date"></div>
+ <div class="field"><label>Tanggal selesai</label><input id="endDate" type="date" readonly></div>
+</div>
+<div class="notice">Pilih tanggal hari Senin. Periode akan otomatis dihitung sampai Minggu.</div>
+</section>
+
+<section class="card">
+<h2>2. Data karyawan</h2>
+<div class="row"><div class="field"><label>Nama karyawan baru</label><input id="newName" type="text" placeholder="Masukkan nama"></div><button class="primary" id="addEmployee">＋ Tambah</button></div>
+<div id="employeeList" class="employee-list"></div>
+<div class="notice">Petugas tetap Sesi 4 bisa diatur melalui pilihan di bawah.</div>
+<div style="margin-top:10px"><label>Petugas tetap Sesi 4</label><select id="fixedEmployee"></select></div>
+
+<div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e0e0e0">
+ <label style="font-weight:700;color:#111">Jadwal tetap perminggu (Sesi 1–3) • Opsional</label>
+ <div class="row" style="margin-top:6px">
+  <div class="field"><label>Nama karyawan</label><select id="weeklyFixedEmp"></select></div>
+  <div class="field"><label>Sesi tetap</label>
+   <select id="weeklyFixedSlot">
+    <option value="">— Tidak ada —</option>
+    <option value="0">Sesi 1</option>
+    <option value="1">Sesi 2</option>
+    <option value="2">Sesi 3</option>
+   </select>
+  </div>
+  <button type="button" class="secondary" id="addWeeklyFixed">＋ Tetapkan</button>
+ </div>
+ <div id="weeklyFixedList" class="employee-list"></div>
+ <div class="notice">Karyawan yang ditetapkan pada sesi ini akan selalu mengisi sesi tersebut selama seminggu penuh (kecuali saat sedang OFF/sakit/cuti).</div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Atur libur karyawan</h2>
+<div class="notice">Pilih status pada hari yang sesuai. Karyawan yang OFF/sakit/cuti tidak akan dimasukkan ke Sesi 1–3 pada hari tersebut.</div>
+<div id="daysOff"></div>
+</section>
+
+<section class="card">
+<h2>4. Buat jadwal otomatis</h2>
+<button class="primary" id="generate" style="width:100%">⚡ GENERATE JADWAL</button>
+<div class="notice">Sistem menyeimbangkan jumlah Sesi 1, 2, dan 3 berdasarkan jadwal yang tersimpan sebelumnya. Hasil tetap bisa kamu edit manual.</div>
+</section>
+
+<section class="card" id="resultCard">
+<h2>5. Hasil jadwal mingguan</h2>
+<div id="result"><div class="empty-state">Jadwal belum dibuat. Atur libur, lalu tekan Generate Jadwal.</div></div>
+</section>
+<footer>Jadwal Divisi Live • Data tersimpan di browser perangkat ini</footer>
+</main>
+
+<!-- Modal Edit Shift -->
+<div class="modal-back" id="editModal">
+ <div class="modal">
+  <h3>Edit jadwal</h3>
+  <div id="editInfo" class="notice" style="margin-bottom:10px"></div>
+  <label>Pilih karyawan</label><select id="editSelect"></select>
+  <div class="actions"><button class="secondary" id="cancelEdit">Batal</button><button class="primary" id="saveEdit">Simpan</button></div>
+ </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div class="modal-back" id="confirmModal">
+ <div class="modal">
+  <h3 id="confirmTitle">Konfirmasi</h3>
+  <p id="confirmMsg"></p>
+  <div class="actions">
+   <button class="secondary" id="confirmCancel">Batal</button>
+   <button class="danger" id="confirmOk">Hapus</button>
+  </div>
+ </div>
+</div>
+
+<!-- Modal Pratinjau & Unduh Gambar JPG (Solusi Anti-Gagal di HP) -->
+<div class="modal-back" id="imageModal">
+ <div class="modal">
+  <h3>Simpan / Bagikan Gambar JPG</h3>
+  <p id="imageModalHint">Jika unduhan otomatis tidak berjalan di HP, <b>tekan dan tahan gambar di bawah ini</b> lalu pilih <b>"Simpan Gambar"</b> atau <b>"Download Image"</b>.</p>
+  <div class="preview-img-box">
+   <img id="previewImg" alt="Jadwal Host Live">
+  </div>
+  <div class="actions">
+   <button class="secondary" id="closeImgModal">Tutup</button>
+   <button class="secondary" id="shareImgBtn" style="display:none">📤 Bagikan</button>
+   <button class="primary" id="forceDownloadImgBtn">⬇ Unduh Lagi</button>
+  </div>
+ </div>
+</div>
+
+<!-- Modal Salin / Unduh Teks Manual -->
+<div class="modal-back" id="textModal">
+ <div class="modal">
+  <h3>Teks Jadwal WhatsApp</h3>
+  <p>Salin teks di bawah ini atau bagikan/simpan ke aplikasi Catatan (Notes) / Files di iPhone:</p>
+  <textarea id="manualTextArea" class="preview-text-area" readonly></textarea>
+  <div class="actions">
+   <button class="secondary" id="closeTextModal">Tutup</button>
+   <button class="secondary" id="modalShareTxt">📤 Bagikan</button>
+   <button class="primary" id="modalCopyBtn">📋 Salin Teks</button>
+  </div>
+ </div>
+</div>
+
+<!-- Toast Notifikasi -->
+<div id="toast" class="toast"></div>
+
+<script>
+const DAYS=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+const STATUSES=['Masuk','OFF','Sakit','Izin/Cuti'];
+const STORE='jadwal_divisi_live_v1';
+let state=JSON.parse(localStorage.getItem(STORE)||'null')||{
+ employees:['Ani','Sarah','Azka','Dendi'],fixed:'Dendi',weeklyFixed:{},history:{},schedule:null,period:null,offs:{}
+};
+state.weeklyFixed??={};
+let editTarget=null;
+let confirmCallback=null;
+let latestJpgDataUrl='';
+let latestJpgFilename='';
+let toastTimer=null;
+const $=id=>document.getElementById(id);
+
+function save(){
+ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}
+}
+function dateISO(d){return d.toISOString().slice(0,10)}
+function parseLocal(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
+function addDays(date,n){let d=new Date(date);d.setDate(d.getDate()+n);return d}
+function fmt(d){return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function keyFor(start){return start}
+
+function showToast(msg,isError=false){
+ const t=$('toast');
+ if(!t)return;
+ t.textContent=msg;
+ t.className='toast show'+(isError?' error':'');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{t.className='toast';},3200);
+}
+
+function askConfirm(title,msg,onOk){
+ $('confirmTitle').textContent=title;
+ $('confirmMsg').textContent=msg;
+ confirmCallback=onOk;
+ $('confirmModal').style.display='flex';
+}
+
+function initDate(){
+ let now=new Date();now.setHours(12,0,0,0);
+ let monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+ $('startDate').value=dateISO(monday);updateEnd();
+}
+
+function updateEnd(){
+ if(!$('startDate').value)return;
+ $('endDate').value=dateISO(addDays(parseLocal($('startDate').value),6));
+ renderWeeklyFixed();
+ renderOffs();
+}
+
+function renderWeeklyFixed(){
+ const start=$('startDate').value;
+ const weekRules=state.weeklyFixed[start]||{};
+ const nonFixed=state.employees.filter(n=>n!==state.fixed);
+ const empSel=$('weeklyFixedEmp');
+ if(empSel){
+  const prev=empSel.value;
+  empSel.innerHTML='<option value="">— Pilih karyawan —</option>'+
+   nonFixed.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  if(nonFixed.includes(prev))empSel.value=prev;
+ }
+ const list=$('weeklyFixedList');
+ if(!list)return;
+ list.innerHTML='';
+ Object.entries(weekRules).forEach(([emp,slotIdx])=>{
+  if(!nonFixed.includes(emp))return;
+  const p=document.createElement('span');p.className='pill';
+  p.textContent=`${emp} • Sesi ${Number(slotIdx)+1}`;
+  const b=document.createElement('button');b.type='button';b.innerHTML='×';b.title='Hapus jadwal tetap '+emp;
+  b.onclick=()=>{
+   delete state.weeklyFixed[start][emp];
+   save();renderWeeklyFixed();
+   showToast(`Jadwal tetap ${emp} dihapus.`);
+  };
+  p.appendChild(b);list.appendChild(p);
+ });
+}
+
+function addWeeklyFixedRule(){
+ const start=$('startDate').value;
+ if(!start)return showToast('Pilih tanggal mulai minggu terlebih dahulu.',true);
+ const emp=$('weeklyFixedEmp').value;
+ const slotVal=$('weeklyFixedSlot').value;
+ if(!emp)return showToast('Pilih nama karyawan terlebih dahulu.',true);
+ if(slotVal==='')return showToast('Pilih Sesi 1, Sesi 2, atau Sesi 3.',true);
+ const slot=Number(slotVal);
+ state.weeklyFixed[start]??={};
+ // Pastikan satu sesi tetap tidak dipakai dua karyawan berbeda di minggu yang sama
+ const conflict=Object.entries(state.weeklyFixed[start]).find(([name,s])=>name!==emp && Number(s)===slot);
+ if(conflict)return showToast(`Sesi ${slot+1} sudah ditetapkan untuk ${conflict[0]} pada minggu ini.`,true);
+ state.weeklyFixed[start][emp]=slot;
+ $('weeklyFixedSlot').value='';
+ save();renderWeeklyFixed();
+ showToast(`${emp} ditetapkan di Sesi ${slot+1} untuk minggu ini.`);
+}
+
+function renderEmployees(){
+ $('employeeList').innerHTML='';
+ state.employees.forEach(name=>{
+  let p=document.createElement('span');p.className='pill';p.textContent=name;
+  let b=document.createElement('button');b.type='button';b.innerHTML='×';b.title='Hapus '+name;
+  b.onclick=()=>{
+   if(name===state.fixed){
+    showToast('Pilih petugas tetap Sesi 4 yang lain sebelum menghapus nama ini.',true);
+    return;
+   }
+   askConfirm('Hapus Karyawan',`Hapus "${name}" dari daftar karyawan?`,()=>{
+    state.employees=state.employees.filter(x=>x!==name);
+    Object.keys(state.offs).forEach(d=>{if(state.offs[d])delete state.offs[d][name];});
+    Object.keys(state.weeklyFixed).forEach(w=>{if(state.weeklyFixed[w])delete state.weeklyFixed[w][name];});
+    save();renderAll();
+    showToast(`${name} dihapus dari daftar.`);
+   });
+  };
+  p.appendChild(b);$('employeeList').appendChild(p);
+ });
+ let sel=$('fixedEmployee');sel.innerHTML='';
+ state.employees.forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+ if(!state.employees.includes(state.fixed))state.fixed=state.employees[0]||'';
+ sel.value=state.fixed;
+}
+
+function renderOffs(){
+ if(!$('startDate').value)return;
+ let start=parseLocal($('startDate').value),html='';
+ for(let i=0;i<7;i++){
+  let d=addDays(start,i),date=dateISO(d);
+  html+=`<div class="daybox"><div class="daytitle"><span>${DAYS[i]}</span><span>${d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</span></div><div class="daygrid">`;
+  state.employees.forEach(n=>{
+   let v=state.offs[date]?.[n]||'Masuk';
+   html+=`<div><label>${escapeHtml(n)}</label><select class="status" data-date="${date}" data-name="${encodeURIComponent(n)}">
+   ${STATUSES.map(s=>`<option ${v===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
+  });
+  html+='</div></div>';
+ }
+ $('daysOff').innerHTML=html;
+ $('daysOff').querySelectorAll('select').forEach(sel=>sel.addEventListener('change',e=>{
+  let n=decodeURIComponent(e.target.dataset.name),d=e.target.dataset.date;
+  state.offs[d]??={};if(e.target.value==='Masuk')delete state.offs[d][n];else state.offs[d][n]=e.target.value;
+  save();e.target.classList.toggle('off',e.target.value!=='Masuk');
+ }));
+ $('daysOff').querySelectorAll('select').forEach(s=>s.classList.toggle('off',s.value!=='Masuk'));
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function addEmployee(){
+ let n=$('newName').value.trim();
+ if(!n)return showToast('Masukkan nama karyawan terlebih dahulu.',true);
+ if(state.employees.some(x=>x.toLowerCase()===n.toLowerCase()))return showToast('Nama karyawan sudah ada.',true);
+ state.employees.push(n);$('newName').value='';save();renderAll();
+ showToast(`${n} berhasil ditambahkan.`);
+}
+function fairnessGenerate(){
+ let start=$('startDate').value;
+ if(!start)return showToast('Pilih tanggal mulai.',true);
+ if(parseLocal(start).getDay()!==1)return showToast('Tanggal mulai harus hari Senin.',true);
+ if(state.employees.length<2)return showToast('Tambahkan karyawan terlebih dahulu.',true);
+ if(!state.fixed||!state.employees.includes(state.fixed))return showToast('Pilih petugas tetap Sesi 4.',true);
+
+ const key=keyFor(start);
+ const nonFixed=state.employees.filter(n=>n!==state.fixed);
+ const weekFixedRules=state.weeklyFixed[start]||{};
+ const weekly={}; nonFixed.forEach(n=>weekly[n]=[0,0,0]);
+ const hist=state.history;
+ const counts={};
+ nonFixed.forEach(n=>counts[n]=[0,1,2].map(i=>Number(hist[n]?.[i]||0)));
+
+ const sched=[];
+ for(let day=0;day<7;day++){
+  const date=dateISO(addDays(parseLocal(start),day));
+  const off=state.offs[date]||{};
+  // Cek ketidakhadiran hanya pada karyawan non-fixed (Sesi 1-3), bukan petugas tetap Sesi 4
+  const hasNonFixedAbsence=nonFixed.some(n=>off[n] && off[n]!=='Masuk');
+  const available=nonFixed.filter(n=>!off[n] || off[n]==='Masuk');
+  const slots=[null,null,null];
+
+  // Jika ada karyawan Sesi 1-3 yang tidak masuk (atau jumlah yang masuk < 3), Sesi 2 ditandai OFF
+  const shouldOffSlot2=hasNonFixedAbsence || available.length<3;
+  const order=shouldOffSlot2?[0,2]:[0,1,2];
+  if(shouldOffSlot2) slots[1]='OFF';
+
+  // Terapkan jadwal tetap perminggu (Sesi 1-3) terlebih dahulu pada slot aktif jika karyawan masuk
+  Object.entries(weekFixedRules).forEach(([emp,fixedSlotIdx])=>{
+   const sIdx=Number(fixedSlotIdx);
+   if(order.includes(sIdx) && available.includes(emp) && slots[sIdx]===null){
+    slots[sIdx]=emp;
+    weekly[emp][sIdx]++;
+   }
+  });
+
+  for(const slot of order){
+   if(slots[slot]!==null)continue;
+   const candidates=available.filter(n=>!slots.includes(n));
+   candidates.sort((x,y)=>{
+    const scoreX=counts[x][slot]+weekly[x][slot]*1.35+
+      weekly[x].reduce((a,v)=>a+v,0)*0.18;
+    const scoreY=counts[y][slot]+weekly[y][slot]*1.35+
+      weekly[y].reduce((a,v)=>a+v,0)*0.18;
+    return scoreX-scoreY || x.localeCompare(y,'id');
+   });
+   const chosen=candidates[0]||null;
+   if(chosen){slots[slot]=chosen;weekly[chosen][slot]++;}
+   else slots[slot]='OFF';
+  }
+  sched.push({date,slots,fixed:off[state.fixed]||'Masuk'});
+ }
+
+ // Rebuild kontribusi minggu ini jika minggu yang sama di-generate ulang
+ state.history.__weeks??={};
+ const previous=state.history.__weeks[key]||{};
+ Object.entries(previous).forEach(([n,arr])=>{
+  if(state.history[n])state.history[n]=state.history[n].map((v,i)=>Math.max(0,v-(arr[i]||0)));
+ });
+ Object.entries(weekly).forEach(([n,arr])=>{
+  state.history[n]??=[0,0,0];
+  state.history[n]=state.history[n].map((v,i)=>v+arr[i]);
+ });
+ state.history.__weeks[key]=JSON.parse(JSON.stringify(weekly));
+
+ state.schedule=sched;
+ state.period={start,end:dateISO(addDays(parseLocal(start),6))};
+ save();renderResult();
+ showToast('Jadwal berhasil dibuat!');
+}
+
+function renderResult(){
+ if(!state.schedule){$('result').innerHTML='<div class="empty-state">Jadwal belum dibuat.</div>';return}
+ let start=parseLocal(state.period.start),end=parseLocal(state.period.end);
+ let html=`<div class="notice" style="margin:0 0 10px">Periode: <b>${fmt(start)} – ${fmt(end)}</b><br>Ketuk nama pada tabel untuk mengedit shift.</div><div class="table-wrap"><table id="scheduleTable"><thead><tr><th>SESI</th>${DAYS.map((d,i)=>`<th>${d.toUpperCase()}<br>${addDays(start,i).getDate()}</th>`).join('')}</tr></thead><tbody>`;
+ for(let s=0;s<4;s++){
+  html+=`<tr><th class="rowhead ${s===3?'fixed':''}">SESI ${s+1}<br>${s===3?'TETAP':'HOST LIVE'}</th>`;
+  state.schedule.forEach((day,i)=>{
+   let name=s===3?state.fixed:day.slots[s];
+   let isSlotOff=s!==3&&name==='OFF';
+   let status=s===3?day.fixed:(name&&!isSlotOff?((state.offs[day.date]||{})[name]||'Masuk'):'');
+   let off=isSlotOff||(status&&status!=='Masuk');
+   let label=isSlotOff?'OFF':(off?status:(name||'—'));
+   html+=`<td class="editable ${off?'offcell':!name?'empty':''}" data-day="${i}" data-slot="${s}">${escapeHtml(label)}</td>`;
+  });html+='</tr>';
+ }
+ html+='</tbody></table></div><div class="legend"><span><i class="dot"></i>OFF / Sakit / Izin-Cuti</span><span>Petugas Sesi 4 tetap: <b>'+escapeHtml(state.fixed)+'</b></span></div>';
+ html+='<h3 style="font-size:14px;margin:18px 0 8px">Libur / Tidak Masuk</h3><div class="table-wrap"><table><thead><tr><th>KARYAWAN</th>'+DAYS.map((d,i)=>`<th>${d.toUpperCase()}<br>${addDays(start,i).getDate()}</th>`).join('')+'</tr></thead><tbody>';
+ state.employees.forEach(n=>{
+  html+=`<tr><th class="rowhead">${escapeHtml(n)}</th>`;
+  state.schedule.forEach(day=>{
+   const status=(state.offs[day.date]||{})[n]||'';
+   html+=`<td class="${status?'offcell':'empty'}">${status?escapeHtml(status==='Izin/Cuti'?'CUTI':status==='OFF'?'OFF':status.toUpperCase()):'—'}</td>`;
+  });
+  html+='</tr>';
+ });
+ html+='</tbody></table></div>';
+ html+=`
+  <div class="result-actions">
+   <button class="secondary" id="copyText">📋 Salin Teks WA</button>
+   <button class="secondary" id="downloadTxt">📄 Unduh Teks (.TXT)</button>
+   <button class="secondary" id="downloadJpg">🖼️ Unduh Gambar JPG</button>
+   <button class="secondary" id="shareAllBtn">📤 Bagikan Jadwal</button>
+   <button class="primary full-span" id="regenerate">⚡ Generate Ulang</button>
+  </div>
+ `;
+ $('result').innerHTML=html;
+ $('result').querySelectorAll('td.editable').forEach(td=>td.addEventListener('click',()=>openEdit(+td.dataset.day,+td.dataset.slot)));
+ $('copyText').onclick=copyWhatsApp;
+ $('downloadTxt').onclick=downloadTextFile;
+ $('downloadJpg').onclick=downloadJpg;
+ $('shareAllBtn').onclick=shareSchedule;
+ $('regenerate').onclick=fairnessGenerate;
+}
+
+function openEdit(day,slot){
+ editTarget={day,slot};let d=state.schedule[day],date=parseLocal(d.date);
+ $('editInfo').textContent=`${slot===3?'Sesi 4 (petugas tetap)':`Sesi ${slot+1}`} • ${DAYS[day]}, ${fmt(date)}`;
+ let current=slot===3?state.fixed:d.slots[slot];
+ $('editSelect').innerHTML='';
+ let opts=['— Kosong —','OFF',...state.employees];
+ if(slot===3)opts=[state.fixed];
+ opts.forEach(n=>{let o=document.createElement('option');o.value=n==='— Kosong —'?'':n;o.textContent=n;$('editSelect').appendChild(o)});
+ $('editSelect').value=current||'';
+ $('editModal').style.display='flex';
+}
+function closeEdit(){$('editModal').style.display='none';editTarget=null}
+function saveEdit(){
+ if(!editTarget)return;
+ let {day,slot}=editTarget,n=$('editSelect').value;
+ if(slot===3){if(n!==state.fixed)return showToast('Sesi 4 harus menggunakan petugas tetap yang dipilih.',true);}
+ else{
+  if(n && n!=='OFF' && (state.offs[state.schedule[day].date]||{})[n])return showToast('Karyawan tersebut sedang OFF/sakit/cuti pada hari ini.',true);
+  state.schedule[day].slots[slot]=n||null;
+ }
+ save();closeEdit();renderResult();
+ showToast('Shift diperbarui.');
+}
+
+function whatsappText(){
+ let lines=['libur'];
+ let anyOff=false;
+ // Urutkan daftar libur secara kronologis berdasarkan hari (Senin -> Minggu)
+ state.schedule.forEach((d,i)=>{
+  const off=state.offs[d.date]||{};
+  const dayName=DAYS[i].toLowerCase();
+  state.employees.forEach(emp=>{
+   const status=off[emp];
+   if(status && status!=='Masuk'){
+    const label=status==='OFF'?dayName:`${dayName} (${status.toLowerCase()})`;
+    lines.push(`- ${emp.toLowerCase()} : ${label}`);
+    anyOff=true;
+   }
+  });
+ });
+ if(!anyOff)lines.push('- tidak ada');
+
+ state.schedule.forEach((d,i)=>{
+  lines.push('',`${DAYS[i].toLowerCase()}:`);
+  for(let s=0;s<4;s++){
+   let n=s===3?state.fixed:d.slots[s];
+   let isOff=s===3?(d.fixed!=='Masuk'):(!n || n==='OFF');
+   let display=isOff?'-':n.toLowerCase();
+   lines.push(`- sesi ${s+1} : ${display}`);
+  }
+ });
+ return lines.join('\n');
+}
+
+function isIOSDevice(){
+ return /iPad|iPhone|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+}
+
+function isInAppBrowser(){
+ return /FBAN|FBAV|Instagram|Line|WhatsApp|Telegram|TikTok|Snapchat|MicroMessenger/i.test(navigator.userAgent||'');
+}
+
+function openInChrome(){
+ const href=window.location.href;
+ if(!/^https?:\/\//i.test(href)){
+  showToast('File dibuka dari penyimpanan lokal. Buka aplikasi Chrome lalu pilih file ini dari menu Unduhan.',true);
+  return;
+ }
+ if(isIOSDevice()){
+  const chromeUrl=href.replace(/^https:\/\//i,'googlechromes://').replace(/^http:\/\//i,'googlechrome://');
+  window.location.href=chromeUrl;
+  setTimeout(()=>{
+   if(!document.hidden){
+    copyTextToClipboard(href);
+    showToast('Jika Chrome belum terpasang, link sudah disalin. Tempel di browser.');
+   }
+  },1200);
+  return;
+ }
+ if(/Android/i.test(navigator.userAgent||'')){
+  const noScheme=href.replace(/^https?:\/\//i,'');
+  const scheme=href.startsWith('https')?'https':'http';
+  window.location.href=`intent://${noScheme}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+  return;
+ }
+ copyTextToClipboard(href);
+ showToast('Link halaman disalin. Buka Google Chrome dan tempel di kolom alamat.');
+}
+
+function copyTextToClipboard(text){
+ try{
+  if(navigator.clipboard && window.isSecureContext){
+   navigator.clipboard.writeText(text).catch(()=>{});
+  }
+ }catch(e){}
+ const area=document.createElement('textarea');
+ area.value=text;
+ area.setAttribute('readonly','');
+ area.style.position='fixed';
+ area.style.left='-9999px';
+ area.style.top='0';
+ area.style.fontSize='16px';
+ document.body.appendChild(area);
+ if(isIOSDevice()){
+  const range=document.createRange();
+  range.selectNodeContents(area);
+  const sel=window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  area.setSelectionRange(0,999999);
+ }else{
+  area.focus();
+  area.select();
+  area.setSelectionRange(0,area.value.length);
+ }
+ let ok=false;
+ try{ok=document.execCommand('copy');}catch(e){}
+ area.remove();
+ return ok;
+}
+
+function copyWhatsApp(){
+ if(!state.schedule)return showToast('Buat jadwal terlebih dahulu.',true);
+ const text=whatsappText();
+ if(copyTextToClipboard(text)){
+  showToast('Teks jadwal disalin! Siap ditempel di WhatsApp.');
+  return;
+ }
+ $('manualTextArea').value=text;
+ $('textModal').style.display='flex';
+}
+
+function downloadTextFile(){
+ if(!state.schedule)return showToast('Buat jadwal terlebih dahulu.',true);
+ const text=whatsappText();
+ const filename=`Jadwal-Live-${state.period.start}.txt`;
+ const bomText='\uFEFF'+text;
+
+ if(isIOSDevice()){
+  const blob=new Blob([bomText],{type:'text/plain;charset=utf-8'});
+  const file=new File([blob],filename,{type:'text/plain'});
+  if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+   navigator.share({files:[file],title:filename}).catch(err=>{
+    if(err && err.name!=='AbortError'){
+     $('manualTextArea').value=text;
+     $('textModal').style.display='flex';
+    }
+   });
+   return;
+  }
+  const reader=new FileReader();
+  reader.onload=function(){
+   const a=document.createElement('a');
+   a.href=reader.result;
+   a.download=filename;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+  };
+  reader.readAsDataURL(blob);
+  $('manualTextArea').value=text;
+  $('textModal').style.display='flex';
+  showToast('Pilih "Simpan ke Files" atau salin teks di layar.');
+  return;
+ }
+
+ const blob=new Blob([bomText],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;
+ link.download=filename;
+ link.style.display='none';
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ showToast(`Mengunduh ${filename}...`);
+}
+
+function shareSchedule(){
+ if(!state.schedule)return showToast('Buat jadwal terlebih dahulu.',true);
+ const text=whatsappText();
+ if(navigator.share){
+  navigator.share({title:'Jadwal Host Live',text}).catch(err=>{
+   if(err && err.name!=='AbortError'){
+    $('manualTextArea').value=text;
+    $('textModal').style.display='flex';
+   }
+  });
+  return;
+ }
+ $('manualTextArea').value=text;
+ $('textModal').style.display='flex';
+ showToast('Browser tidak mendukung menu bagikan langsung. Gunakan tombol Salin Teks.');
+}
+
+function dataUrlToBlob(dataUrl){
+ const parts=dataUrl.split(',');
+ const mime=parts[0].match(/:(.*?);/)[1];
+ const bin=atob(parts[1]);
+ const arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ return new Blob([arr],{type:mime});
+}
+
+function renderScheduleCanvas(){
+ const start=parseLocal(state.period.start);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const W=1200,rowH=105,headH=190,absenceTitleH=55,absenceRowH=58,footerH=90;
+ const H=headH+rowH*4+absenceTitleH+absenceRowH*state.employees.length+footerH;
+ canvas.width=W;canvas.height=H;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#111';ctx.textAlign='center';
+ ctx.font='bold 42px Arial';ctx.fillText('JADWAL HOST LIVE',W/2,58);
+ ctx.font='24px Arial';ctx.fillText(`${fmt(start)} – ${fmt(parseLocal(state.period.end))}`,W/2,100);
+ const left=190,col=(W-left)/7,top=145;
+ ctx.fillStyle='#eee';ctx.fillRect(0,top,W,45);ctx.strokeStyle='#111';ctx.lineWidth=2;
+ ctx.font='bold 18px Arial';ctx.fillStyle='#111';
+ ctx.fillText('SESI',left/2,top+29);
+ DAYS.forEach((d,i)=>ctx.fillText(`${d.toUpperCase()} ${addDays(start,i).getDate()}`,left+col*(i+.5),top+29));
+ for(let slot=0;slot<4;slot++){
+  const y=top+45+slot*rowH;
+  ctx.fillStyle=slot===3?'#e8e8e8':'#f3f3f3';ctx.fillRect(0,y,left,rowH);
+  ctx.fillStyle='#111';ctx.font='bold 23px Arial';ctx.fillText(`SESI ${slot+1}`,left/2,y+43);
+  ctx.font='17px Arial';ctx.fillText(slot===3?'TETAP':'HOST LIVE',left/2,y+70);
+  state.schedule.forEach((day,i)=>{
+   const x=left+i*col;
+   const name=slot===3?state.fixed:day.slots[slot];
+   const isOff=slot!==3&&name==='OFF';
+   const status=slot===3?day.fixed:(name&&!isOff?(state.offs[day.date]||{})[name]||'Masuk':'');
+   const red=isOff||(status&&status!=='Masuk');
+   ctx.fillStyle=red?'#ff252d':'#fff';ctx.fillRect(x,y,col,rowH);
+   ctx.fillStyle='#111';ctx.font=red?'bold 18px Arial':'21px Arial';
+   wrapText(ctx,isOff?'OFF':(red?status:(name||'—')),x+col/2,y+rowH/2,col-14,24);
+  });
+ }
+ ctx.strokeStyle='#222';ctx.lineWidth=2;
+ for(let x=0;x<=7;x++){let xx=left+x*col;ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,top+45+rowH*4);ctx.stroke()}
+ for(let y=0;y<=4;y++){let yy=top+45+y*rowH;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke()}
+ ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,top+45+rowH*4);ctx.stroke();
+
+ let y=top+45+rowH*4+absenceTitleH;
+ ctx.textAlign='left';ctx.fillStyle='#111';ctx.font='bold 25px Arial';
+ ctx.fillText('LIBUR / TIDAK MASUK',25,y-18);
+ state.employees.forEach(n=>{
+  const rowY=y;
+  ctx.fillStyle='#f1f1f1';ctx.fillRect(0,rowY,left,absenceRowH);
+  ctx.fillStyle='#111';ctx.font='bold 18px Arial';ctx.textAlign='center';
+  wrapText(ctx,n,left/2,rowY+absenceRowH/2,left-12,21);
+  state.schedule.forEach((day,i)=>{
+   const x=left+i*col,status=(state.offs[day.date]||{})[n]||'';
+   ctx.fillStyle=status?'#ff252d':'#fff';ctx.fillRect(x,rowY,col,absenceRowH);
+   ctx.fillStyle='#111';ctx.font=status?'bold 16px Arial':'17px Arial';
+   const label=status?(status==='Izin/Cuti'?'CUTI':status.toUpperCase()):'—';
+   wrapText(ctx,label,x+col/2,rowY+absenceRowH/2,col-10,20);
+  });
+  y+=absenceRowH;
+ });
+ ctx.strokeStyle='#222';ctx.lineWidth=1.5;
+ for(let x=0;x<=7;x++){let xx=left+x*col;ctx.beginPath();ctx.moveTo(xx,top+45+rowH*4+absenceTitleH);ctx.lineTo(xx,H-footerH);ctx.stroke()}
+ ctx.font='17px Arial';ctx.textAlign='left';ctx.fillStyle='#555';
+ ctx.fillText(`Sesi 4 tetap: ${state.fixed}  •  Merah: OFF / SAKIT / CUTI`,25,H-35);
+ return canvas;
+}
+
+function downloadJpg(){
+ if(!state.schedule)return showToast('Buat jadwal terlebih dahulu.',true);
+ const canvas=renderScheduleCanvas();
+ latestJpgFilename=`Jadwal-Live-${state.period.start}.jpg`;
+ latestJpgDataUrl=canvas.toDataURL('image/jpeg',0.94);
+
+ const blob=dataUrlToBlob(latestJpgDataUrl);
+ const file=new File([blob],latestJpgFilename,{type:'image/jpeg'});
+ const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||isIOSDevice();
+
+ $('previewImg').src=latestJpgDataUrl;
+ $('shareImgBtn').style.display=(navigator.canShare && navigator.canShare({files:[file]}))?'inline-block':'none';
+
+ if(isMobile){
+  $('imageModalHint').innerHTML=isIOSDevice()
+   ?'<b>Di iPhone:</b> Tekan & tahan gambar di bawah lalu pilih <b>"Simpan ke Foto"</b> (Save to Photos), atau ketuk tombol <b>Bagikan</b>.'
+   :'Gambar siap! Ketuk <b>Unduh Lagi</b> untuk menyimpan ke galeri, atau tekan & tahan gambar untuk menyimpannya.';
+  $('imageModal').style.display='flex';
+  if(!isIOSDevice()){
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   link.href=url;link.download=latestJpgFilename;
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  return;
+ }
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;link.download=latestJpgFilename;
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ showToast(`Mengunduh ${latestJpgFilename}...`);
+}
+
+function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+ let words=String(text).split(' '),lines=[],line='';
+ words.forEach(w=>{let test=line?line+' '+w:w;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=w}else line=test});
+ if(line)lines.push(line);let yy=y-(lines.length-1)*lineHeight/2;lines.forEach(l=>{ctx.fillText(l,x,yy);yy+=lineHeight});
+}
+
+function renderAll(){renderEmployees();renderWeeklyFixed();renderOffs();$('fixedEmployee').value=state.fixed;}
+$('startDate').addEventListener('change',updateEnd);
+$('openChromeBannerBtn').onclick=openInChrome;
+if(isInAppBrowser()){$('inAppBanner').classList.add('show');}
+
+$('addEmployee').onclick=addEmployee;
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addEmployee()});
+$('addWeeklyFixed').onclick=addWeeklyFixedRule;
+$('fixedEmployee').addEventListener('change',e=>{
+ state.fixed=e.target.value;
+ save();
+ renderWeeklyFixed();
+ if(state.schedule){showToast('Petugas tetap berubah. Tekan Generate Ulang untuk memperbarui Sesi 4.');}
+});
+$('generate').onclick=fairnessGenerate;
+$('cancelEdit').onclick=closeEdit;
+$('saveEdit').onclick=saveEdit;
+$('editModal').addEventListener('click',e=>{if(e.target===$('editModal'))closeEdit()});
+
+// Event listener Modal Konfirmasi
+$('confirmCancel').onclick=()=>{$('confirmModal').style.display='none';confirmCallback=null;};
+$('confirmOk').onclick=()=>{
+ $('confirmModal').style.display='none';
+ if(typeof confirmCallback==='function')confirmCallback();
+ confirmCallback=null;
+};
+$('confirmModal').addEventListener('click',e=>{if(e.target===$('confirmModal')){$('confirmModal').style.display='none';confirmCallback=null;}});
+
+// Event listener Modal Gambar JPG
+$('closeImgModal').onclick=()=>{$('imageModal').style.display='none';};
+$('imageModal').addEventListener('click',e=>{if(e.target===$('imageModal'))$('imageModal').style.display='none';});
+$('forceDownloadImgBtn').onclick=()=>{
+ if(!latestJpgDataUrl)return;
+ const blob=dataUrlToBlob(latestJpgDataUrl);
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;link.download=latestJpgFilename||'Jadwal-Live.jpg';
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ showToast('Mengunduh ulang gambar JPG...');
+};
+$('shareImgBtn').onclick=()=>{
+ if(!latestJpgDataUrl)return;
+ const blob=dataUrlToBlob(latestJpgDataUrl);
+ const file=new File([blob],latestJpgFilename||'Jadwal-Live.jpg',{type:'image/jpeg'});
+ if(navigator.share){
+  navigator.share({files:[file],title:'Jadwal Host Live'}).catch(()=>{});
+ }
+};
+
+// Event listener Modal Teks Manual
+$('closeTextModal').onclick=()=>{$('textModal').style.display='none';};
+$('textModal').addEventListener('click',e=>{if(e.target===$('textModal'))$('textModal').style.display='none';});
+$('modalCopyBtn').onclick=()=>{
+ const txt=$('manualTextArea').value;
+ if(copyTextToClipboard(txt))showToast('Teks berhasil disalin!');
+};
+$('modalShareTxt').onclick=()=>{
+ const txt=$('manualTextArea').value;
+ if(navigator.share)navigator.share({title:'Jadwal Host Live',text:txt}).catch(()=>{});
+};
+
+initDate();
+renderAll();
+if(state.schedule)renderResult();
+</script>
+</body>
+</html>
